@@ -27,7 +27,7 @@ namespace AishiKeys
         internal const string Tea = "d94f4a94edf1050b40c93cdb", Cigarettes = "eee72a686853f282c7cd01da", Coffee = "25dd7397974f7d7940ad9742", Pickles = "68c80d9fb3ef768bbe58a072", Paracord = "d88925f5ddd4cd8795d5c9bd", Press = "a2c16b836b441dc953652bd6", Welding = "571e1ce5aa8a32c10b70d206", Lighter = "3ddc22a4b7e5ba67ee38edf9", Ledx = "b7e0639e756abd3bbb872c2c", Defibrillator = "337052e7f499ba2f52dfa089", Egg = "397495f6cda093c895814c0f", Badge = "e57cfb4c1b58a40f9032db70", Euros = "569668774bdc2da2298b4568", Roubles = "5449016a4bdc2d6f028b456f";
         private readonly AishiAnomalyInventory state;
         private float teaSeconds, teaRemaining, pickleSeconds, cordSeconds, lighterSeconds, bleedSeconds, eggSeconds, badgeSeconds;
-        private float protectedUntil, nextEffects, nextDoors, nextDoorScan;
+        private float protectedUntil, nextEffects, nextDoors;
         private int pendingEuros, pendingRoubles;
         private bool ledxActivated, ledxSuppressed;
         private object berserk, tunnel, fatigue, teaEffect, teaPainkiller;
@@ -43,7 +43,6 @@ namespace AishiKeys
 #else
         private const string ResidueMethod = "method_16";
 #endif
-        private Door[] doors;
         private readonly Dictionary<Door, Collider[]> doorColliders = new Dictionary<Door, Collider[]>();
         [ThreadStatic]
         internal static bool ExplicitResourceDrain;
@@ -296,14 +295,11 @@ namespace AishiKeys
             var item = state.CarriedItems.FirstOrDefault(i => i.TemplateId == Press && i.GetItemComponent<ResourceComponent>()?.Value > 0f);
             if (item == null)
                 return;
-            if (doors == null || Time.realtimeSinceStartup >= nextDoorScan)
+            var position = state.Owner.Position + Vector3.up;
+            foreach (var interactive in WorldInteractionUtils.RegisteredInteractives(Singleton<GameWorld>.Instance))
             {
-                nextDoorScan = Time.realtimeSinceStartup + 5f;
-                doors = Resources.FindObjectsOfTypeAll<Door>().Where(d => HasAssignedKey(d) && d.gameObject.scene.IsValid() && d.gameObject.scene.isLoaded).ToArray();
-            }
-            foreach (var door in doors)
-            {
-                if (!HasAssignedKey(door) || door.DoorState != EDoorState.Locked || (state.Owner.Position + Vector3.up - door.transform.position).sqrMagnitude > 25f)
+                if (!(interactive is Door door) || !HasAssignedKey(door) || door.DoorState != EDoorState.Locked ||
+                    (position - door.transform.position).sqrMagnitude > 25f || !WorldInteractionUtils.IsInLoadedScene(door))
                     continue;
                 if (!doorColliders.TryGetValue(door, out var colliders))
                     doorColliders[door] = colliders = door.GetComponentsInChildren<Collider>();
@@ -385,7 +381,6 @@ namespace AishiKeys
                 Api("TunnelVision").Remove.Invoke(tunnel, null);
             if (fatigue != null)
                 Api("ChronicStaminaFatigue").Remove.Invoke(fatigue, null);
-            doors = null;
             doorColliders.Clear();
         }
     }

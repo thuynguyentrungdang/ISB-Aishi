@@ -44,6 +44,8 @@ namespace AishiKeys
         {
             if (AnomalyRevealClient.RemoveKteRestrictions || !__result || __0 == null || __1 == null)
                 return;
+            bool anomaly = AishiAnomalyContainment.IsCase(__1) || AishiInventoryDescriptions.IsAnomaly(__1.TemplateId);
+            if (!anomaly && !(__1 is CompoundItem)) return;
             bool restricted = false;
             var container = __0;
             for (int i = 0; i < 64 && container != null; i++)
@@ -74,6 +76,7 @@ namespace AishiKeys
                 var item = pending.Pop();
                 if (!seen.Add(item))
                     continue;
+                if (seen.Count > 4096) { __result = false; return; }
                 if (AishiAnomalyContainment.IsCase(item) || AishiInventoryDescriptions.IsAnomaly(item.TemplateId))
                 {
                     __result = false;

@@ -22,6 +22,7 @@ namespace AishiKeys
         };
         private static readonly Dictionary<Type, MemberInfo[]> StableMembers = new Dictionary<Type, MemberInfo[]>();
         private static readonly Dictionary<string, WeakReference> ResolvedDoors = new Dictionary<string, WeakReference>(StringComparer.Ordinal);
+        private static readonly FieldInfo RaidInteractivesField = typeof(World).GetField("_interactiveObjectsDictionary", BindingFlags.Instance | BindingFlags.NonPublic);
         private static float nextDoorScan;
         static WorldInteractionUtils()
         {
@@ -100,6 +101,49 @@ namespace AishiKeys
             Scene scene = interactive.gameObject.scene;
             Vector3 position = transform.position;
             return "Path:" + (scene.IsValid() ? scene.name : string.Empty) + "|" + BuildHierarchyPath(transform) + "|" + position.x.ToString("F2", System.Globalization.CultureInfo.InvariantCulture) + "," + position.y.ToString("F2", System.Globalization.CultureInfo.InvariantCulture) + "," + position.z.ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        private static Dictionary<string, WorldInteractiveObject> GetRaidInteractives(GameWorld gameWorld)
+        {
+            var world = gameWorld != null ? gameWorld.World : null;
+            return world != null ? RaidInteractivesField?.GetValue(world) as Dictionary<string, WorldInteractiveObject> : null;
+        }
+
+        internal static IEnumerable<WorldInteractiveObject> RegisteredInteractives(GameWorld gameWorld) =>
+            (IEnumerable<WorldInteractiveObject>)GetRaidInteractives(gameWorld)?.Values ?? Array.Empty<WorldInteractiveObject>();
+
+        internal static bool IsInLoadedScene(WorldInteractiveObject interactive)
+        {
+            var scene = interactive.gameObject.scene;
+            return scene.IsValid() && scene.isLoaded;
+        }
+
+        internal static Door FindRegisteredDoorByStableId(GameWorld gameWorld, string stableId)
+        {
+            if (string.IsNullOrEmpty(stableId))
+                return null;
+
+            var interactives = GetRaidInteractives(gameWorld);
+            if (interactives == null)
+                return null;
+
+            const string idPrefix = "Id:";
+            string id = stableId.StartsWith(idPrefix, StringComparison.Ordinal) ? stableId.Substring(idPrefix.Length) : null;
+            if (id != null && interactives.TryGetValue(id, out var registered) && registered is Door exact && exact != null && IsInLoadedScene(exact))
+                return exact;
+
+            foreach (var interactive in interactives.Values)
+            {
+                if (!(interactive is Door door) || door == null)
+                    continue;
+                bool matches = id != null
+                    ? string.Equals(door.Id?.Trim(), id, StringComparison.Ordinal)
+                    : string.Equals(GetStableInteractiveId(door), stableId, StringComparison.Ordinal);
+                if (matches && IsInLoadedScene(door))
+                    return door;
+            }
+
+            return null;
         }
 
         internal static WorldInteractiveObject FindInteractiveByStableId(string stableId)

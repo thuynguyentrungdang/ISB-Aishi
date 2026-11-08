@@ -132,7 +132,7 @@ namespace AishiKeys
 
                 var owner = Find(op.Profile);
                 var item = FindItem(owner, op.Item);
-                var door = WorldInteractionUtils.FindInteractiveByStableId(op.Door) as Door;
+                var door = WorldInteractionUtils.FindRegisteredDoorByStableId(world, op.Door);
                 op.Success = false;
                 op.Remaining = item?.GetItemComponent<ResourceComponent>()?.Value ?? 0f;
                 if (owner != null && !owner.IsAI && owner.HealthController?.IsAlive == true && item?.TemplateId == AishiAnomalyS2.Press && !AishiAnomalyContainment.IsSuppressed(item) && op.Remaining >= 1f && AishiAnomalyS2.HasAssignedKey(door) && door.DoorState == EDoorState.Locked && AishiAnomalyS2.WithinDoorRadius(owner, door, door.GetComponentsInChildren<Collider>(), .5f))
@@ -185,7 +185,7 @@ namespace AishiKeys
 
         private static bool Apply(Operation op)
         {
-            var door = WorldInteractionUtils.FindInteractiveByStableId(op.Door) as Door;
+            var door = WorldInteractionUtils.FindRegisteredDoorByStableId(world, op.Door);
             if (!AishiAnomalyS2.HasAssignedKey(door))
                 return false;
             if (door.DoorState == EDoorState.Locked && !WorldInteractionUtils.TryApplyAuthoritativeDoorState(door, (int)EDoorState.Shut))

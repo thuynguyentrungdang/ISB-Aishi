@@ -9,7 +9,7 @@
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
     <Deterministic>true</Deterministic>
-    <Version>2.0.5</Version>
+    <Version>2.0.7</Version>
 
     <SPTRoot Condition="'$(SPTRoot)' == ''">C:\SPTV</SPTRoot>
     <ManagedPath>$(SPTRoot)\EscapeFromTarkov_Data\Managed</ManagedPath>
@@ -19,6 +19,10 @@
 
   <ItemGroup>
     <Compile Remove="Fika\**\*.cs" />
+    <EmbeddedResource Include="Resources\GlockSuppressed\*.wav"><LogicalName>Aishi.GlockSuppressed.%(Filename)%(Extension)</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="Resources\ArmorClassVIII.png" LogicalName="Aishi.ArmorClassVIII.png" />
+    <EmbeddedResource Include="Resources\ArmorClassIX.png" LogicalName="Aishi.ArmorClassIX.png" />
+    <EmbeddedResource Include="Resources\ArmorClassX.png" LogicalName="Aishi.ArmorClassX.png" />
   </ItemGroup>
 
   <ItemGroup>

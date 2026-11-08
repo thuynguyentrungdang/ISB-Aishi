@@ -21,7 +21,7 @@ namespace AishiKeysPro
     {
         public const string PluginGuid = "com.samc137.aishi";
         public const string PluginName = "AishiMasterKeyFunction";
-        public const string PluginVersion = "2.0.5";
+        public const string PluginVersion = "2.0.7";
         public const string FikaPluginGuid = "com.fika.core";
         private const string FikaBridgeAssemblyFileName = "AishiKeysV2.Fika.dll";
         private const string FikaBridgeAssemblyName = "AishiKeysV2.Fika";
@@ -58,13 +58,14 @@ namespace AishiKeysPro
             TryInitializeComponent("anomaly descriptions", AnomalyRevealClient.Initialize);
             TryInitializeComponent("clothing variants", AishiWardrobe.Enable);
             TryInitializeComponent("magazine variants", AishiMagazineVariants.Enable);
+            TryInitializeComponent("modified Glock audio", AishiModifiedGlockAudio.Enable);
             TryInitializeComponent("armor class VII icon", AishiArmorClassIcons.Enable);
             TryInitializeComponent("headset music", () => AishiMusicPlayer.Enable(this));
             TryInitializeComponent("prepared item previews", AishiPreviewCache.Enable);
             TryInitializeComponent("Labs expansion window covers", Aishi.LabsExpansion.LabsNewRoomsWindowCovers.Initialize);
             TryInitializeComponent("Labs expansion", () => Aishi.LabsExpansion.LabsNewRoomsRuntime.Initialize(Logger));
             TryInitializeOptionalFikaBridge();
-            Logger.LogInfo("Aishi Keys 2.0.3 initialized. GUID=" + Info.Metadata.GUID + ", version=" + Info.Metadata.Version + ".");
+            Logger.LogInfo("Aishi Keys initialized. GUID=" + Info.Metadata.GUID + ", version=" + Info.Metadata.Version + ".");
         }
 
         private static void TryInitializeComponent(string componentName, Action initializer)
